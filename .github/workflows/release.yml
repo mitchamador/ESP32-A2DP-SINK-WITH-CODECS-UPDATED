@@ -1,0 +1,93 @@
+name: Build and Publish Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Prepare release folder structure and files
+        run: |
+          TARGET_NAME="esp-idf-v5.5.2.260206-bt-codecs"
+          
+          mkdir -p "$TARGET_NAME"
+          
+          rsync -av --exclude=".*" esp-idf/ "$TARGET_NAME/"
+
+          cat << 'EOF' > "$TARGET_NAME/package.json"
+          {
+            "name": "framework-espidf",
+            "version": "3.50502",
+            "description": "ESP-IDF with custom BT codecs (AAC, aptX, Opus)",
+            "keywords": [
+                "framework",
+                "esp32",
+                "esp32s2",
+                "esp32s3",
+                "esp32c2", 
+                "esp32c3",
+                "esp32c5",
+                "esp32c6",
+                "esp32c61",
+                "esp32h2",
+                "esp32h21",
+                "esp32h4",
+                "esp32p4",
+                "espressif"
+            ],
+            "homepage": "https://github.com/${{ github.repository }}",
+            "license": "Apache-2.0",
+            "repository": {
+              "type": "git",
+              "url": "https://github.com/${{ github.repository }}.git"
+            }
+          }
+          EOF
+
+          zip -r "${TARGET_NAME}.zip" "$TARGET_NAME"
+          tar -cJf "${TARGET_NAME}.tar.xz" "$TARGET_NAME"
+
+      - name: Generate Release Notes
+        id: release_notes
+        run: |
+          LAST_COMMIT=$(git log -1 --pretty=format:%s)
+          
+          cat << EOF > release_body.md
+          ### Custom ESP-IDF Framework Release
+          
+          This release contains a pre-packaged ESP-IDF framework for PlatformIO with patched Bluetooth stack features.
+          
+          **Key Changes:**
+          - Integrated high-quality audio codecs: **AAC**, **aptX**, **Opus**.
+          
+          **Latest Commit:**
+          > $LAST_COMMIT
+          
+          ---
+          *Automated build by GitHub Actions.*
+          EOF
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Release ${{ github.ref_name }}
+          tag_name: ${{ github.ref }}
+          body_path: release_body.md
+          draft: false
+          prerelease: false
+          files: |
+            esp-idf-v5.5.2.260206-bt-codecs.zip
+            esp-idf-v5.5.2.260206-bt-codecs.tar.xz
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
