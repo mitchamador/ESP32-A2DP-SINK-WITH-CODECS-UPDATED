@@ -19,7 +19,7 @@ jobs:
 
       - name: Prepare release folder structure and files
         run: |
-          TARGET_NAME="esp-idf-v5.5.2.260206-bt-codecs"
+          TARGET_NAME="esp-idf-v6.1.0-bt-codecs"
           
           mkdir -p "$TARGET_NAME"
           
@@ -28,13 +28,14 @@ jobs:
           cat << 'EOF' > "$TARGET_NAME/package.json"
           {
             "name": "framework-espidf",
-            "version": "3.50502",
+            "version": "3.60100",
             "description": "ESP-IDF with custom BT codecs (AAC, aptX, Opus)",
             "keywords": [
                 "framework",
                 "esp32",
                 "esp32s2",
                 "esp32s3",
+                "esp32s31",
                 "esp32c2", 
                 "esp32c3",
                 "esp32c5",
@@ -87,7 +88,7 @@ jobs:
           draft: false
           prerelease: false
           files: |
-            esp-idf-v5.5.2.260206-bt-codecs.zip
-            esp-idf-v5.5.2.260206-bt-codecs.tar.xz
+            esp-idf-v6.1.0-bt-codecs.zip
+            esp-idf-v6.1.0-bt-codecs.tar.xz
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
